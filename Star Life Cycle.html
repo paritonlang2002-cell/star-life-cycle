@@ -1,0 +1,812 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Star Life Cycle</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #070914;
+            color: #ffffff;
+        }
+
+        .container {
+            width: 100%;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            width: min(100%, 950px);
+            padding: 35px;
+            background: #111426;
+            border: 1px solid #292e4b;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: clamp(26px, 4vw, 36px);
+            color: #f6d68b;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            margin-top: 12px;
+            color: #aeb4ce;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .mass-panel {
+            padding: 22px;
+            background: #191e35;
+            border: 1px solid #343b60;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .mass-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .mass-heading label {
+            font-size: 15px;
+            color: #dce1f5;
+        }
+
+        .mass-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #f6d68b;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #f6c96d;
+            cursor: pointer;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #8992b2;
+            font-size: 12px;
+        }
+
+        .mass-info {
+            margin-top: 17px;
+            color: #aeb4ce;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .universe {
+            position: relative;
+            min-height: 290px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: radial-gradient(
+                ellipse at center,
+                #20264b 0%,
+                #11152c 45%,
+                #090c19 100%
+            );
+            border: 1px solid #343b60;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stars {
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(2px 2px at 15% 25%, #ffffff 50%, transparent 100%),
+                radial-gradient(2px 2px at 75% 20%, #ffffff 50%, transparent 100%),
+                radial-gradient(1px 1px at 45% 75%, #ffffff 50%, transparent 100%),
+                radial-gradient(2px 2px at 85% 80%, #ffffff 50%, transparent 100%),
+                radial-gradient(1px 1px at 25% 85%, #ffffff 50%, transparent 100%),
+                radial-gradient(1px 1px at 65% 55%, #ffffff 50%, transparent 100%);
+            opacity: 0.7;
+        }
+
+        .star-object {
+            position: relative;
+            z-index: 2;
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at 35% 30%,
+                #fff8c7,
+                #ffd66e 35%,
+                #f28c32 75%,
+                #b83c27
+            );
+            box-shadow:
+                0 0 25px #ffbc59,
+                0 0 60px rgba(255, 154, 56, 0.6),
+                0 0 110px rgba(255, 125, 45, 0.3);
+            animation: pulse 3s ease-in-out infinite;
+            transition: all 1s ease;
+        }
+
+        .star-object.nebula {
+            width: 170px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(
+                ellipse,
+                #f7a6e7,
+                #a35de0 40%,
+                #4351a9 75%,
+                transparent
+            );
+            box-shadow: 0 0 70px #995ce5;
+            filter: blur(3px);
+        }
+
+        .star-object.main-sequence {
+            background: radial-gradient(
+                circle at 35% 30%,
+                #ffffff,
+                #fff3a3 35%,
+                #ffb43e 75%,
+                #ed6c2c
+            );
+            box-shadow: 0 0 30px #ffc65e, 0 0 100px #e78b3e;
+        }
+
+        .star-object.red-giant {
+            width: 185px;
+            height: 185px;
+            background: radial-gradient(
+                circle at 35% 30%,
+                #ffe2a0,
+                #ff8d48 45%,
+                #c83242
+            );
+            box-shadow: 0 0 40px #ff7045, 0 0 120px #db3d46;
+        }
+
+        .star-object.supergiant {
+            width: 225px;
+            height: 225px;
+            background: radial-gradient(
+                circle at 35% 30%,
+                #ffe0ad,
+                #ff754c 45%,
+                #a81f48
+            );
+            box-shadow: 0 0 50px #ff6549, 0 0 150px #c52b55;
+        }
+
+        .star-object.white-dwarf {
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle, #ffffff, #b9e4ff);
+            box-shadow: 0 0 35px #b8e7ff, 0 0 85px #71bfff;
+            animation: none;
+        }
+
+        .star-object.neutron-star {
+            width: 27px;
+            height: 27px;
+            background: #e0f7ff;
+            box-shadow: 0 0 25px #80dfff, 0 0 65px #309cff;
+            animation: spin 1s linear infinite;
+        }
+
+        .star-object.black-hole {
+            width: 85px;
+            height: 85px;
+            background: radial-gradient(
+                circle,
+                #000000 45%,
+                #171024 55%,
+                #8d48d5 65%,
+                #ff9d53 75%,
+                transparent 80%
+            );
+            box-shadow: 0 0 35px #a64bd4, 0 0 100px rgba(150, 55, 230, 0.6);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .stage-label {
+            position: absolute;
+            z-index: 3;
+            bottom: 22px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .timeline {
+            margin-bottom: 25px;
+        }
+
+        .timeline h2 {
+            font-size: 17px;
+            margin-bottom: 17px;
+            color: #e6e9f8;
+        }
+
+        .stages {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 9px;
+        }
+
+        .stage {
+            padding: 13px 5px;
+            text-align: center;
+            background: #191e35;
+            border: 1px solid #343b60;
+            border-radius: 10px;
+            opacity: 0.4;
+            transition: 0.3s;
+        }
+
+        .stage.active {
+            opacity: 1;
+            border-color: #f6d68b;
+            background: #292a3c;
+            box-shadow: 0 0 15px rgba(246, 214, 139, 0.15);
+        }
+
+        .stage span {
+            display: block;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .stage strong {
+            font-size: 11px;
+            color: #dce1f5;
+        }
+
+        .stage-description {
+            padding: 20px;
+            background: #191e35;
+            border: 1px solid #343b60;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stage-description h2 {
+            color: #f6d68b;
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .stage-description p {
+            color: #b6bdd5;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .outcome {
+            padding: 22px;
+            text-align: center;
+            background: #191e35;
+            border: 1px solid #343b60;
+            border-radius: 12px;
+        }
+
+        .outcome h2 {
+            color: #aeb4ce;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .outcome h3 {
+            color: #f6d68b;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .outcome p {
+            color: #b6bdd5;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        button {
+            padding: 13px 24px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .start-btn {
+            background: #f6d68b;
+            color: #171728;
+        }
+
+        .start-btn:hover {
+            background: #ffe6a9;
+            transform: translateY(-2px);
+        }
+
+        .reset-btn {
+            background: #303753;
+            color: #ffffff;
+            border: 1px solid #505a7d;
+        }
+
+        .reset-btn:hover {
+            background: #414c70;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px 13px;
+            }
+
+            .universe {
+                min-height: 250px;
+            }
+
+            .stages {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stage:last-child {
+                grid-column: 2;
+            }
+
+            .mass-panel {
+                padding: 17px;
+            }
+
+            .stage-description,
+            .outcome {
+                padding: 17px;
+            }
+
+            .outcome h3 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="card">
+
+            <header class="header">
+                <h1>Star Life Cycle</h1>
+                <p>Choose a star's mass and discover how its life and death are determined by gravity and nuclear fusion.</p>
+            </header>
+
+            <section class="mass-panel">
+
+                <div class="mass-heading">
+                    <label for="massSlider">Initial Star Mass</label>
+                    <div class="mass-value">
+                        <span id="massValue">1.0</span> M☉
+                    </div>
+                </div>
+
+                <input
+                    type="range"
+                    id="massSlider"
+                    min="0.5"
+                    max="30"
+                    step="0.5"
+                    value="1"
+                >
+
+                <div class="range-labels">
+                    <span>0.5 M☉</span>
+                    <span>30 M☉</span>
+                </div>
+
+                <p class="mass-info" id="massInfo">
+                    A star with one solar mass follows a relatively long stellar lifetime.
+                </p>
+
+            </section>
+
+            <section class="universe">
+
+                <div class="stars"></div>
+
+                <div class="star-object nebula" id="starObject"></div>
+
+                <div class="stage-label" id="stageLabel">
+                    Stellar Nebula
+                </div>
+
+            </section>
+
+            <section class="timeline">
+
+                <h2>Stellar Evolution</h2>
+
+                <div class="stages">
+
+                    <div class="stage active" data-stage="0">
+                        <span>🌌</span>
+                        <strong>Nebula</strong>
+                    </div>
+
+                    <div class="stage" data-stage="1">
+                        <span>⭐</span>
+                        <strong>Main Sequence</strong>
+                    </div>
+
+                    <div class="stage" data-stage="2">
+                        <span>🔴</span>
+                        <strong>Giant Stage</strong>
+                    </div>
+
+                    <div class="stage" data-stage="3">
+                        <span>💥</span>
+                        <strong>Final Event</strong>
+                    </div>
+
+                    <div class="stage" data-stage="4">
+                        <span>✨</span>
+                        <strong>Final Remnant</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="stage-description">
+
+                <h2 id="descriptionTitle">Stellar Nebula</h2>
+
+                <p id="descriptionText">
+                    Stars begin in enormous clouds of gas and dust. Gravity pulls the material together, forming a dense, hot protostar.
+                </p>
+
+            </section>
+
+            <section class="outcome">
+
+                <h2>FINAL FATE OF YOUR STAR</h2>
+
+                <h3 id="outcomeTitle">Undetermined</h3>
+
+                <p id="outcomeText">
+                    Start the simulation to discover whether your star becomes a white dwarf, neutron star, or black hole.
+                </p>
+
+            </section>
+
+            <div class="controls">
+
+                <button class="start-btn" id="startBtn">
+                    Start Evolution
+                </button>
+
+                <button class="reset-btn" id="resetBtn">
+                    Reset Star
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        const massSlider = document.getElementById("massSlider");
+        const massValue = document.getElementById("massValue");
+        const massInfo = document.getElementById("massInfo");
+
+        const starObject = document.getElementById("starObject");
+        const stageLabel = document.getElementById("stageLabel");
+
+        const descriptionTitle = document.getElementById("descriptionTitle");
+        const descriptionText = document.getElementById("descriptionText");
+
+        const outcomeTitle = document.getElementById("outcomeTitle");
+        const outcomeText = document.getElementById("outcomeText");
+
+        const stages = document.querySelectorAll(".stage");
+
+        const startBtn = document.getElementById("startBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        let currentStage = 0;
+        let simulationTimer = null;
+        let simulationStarted = false;
+
+        function getStarFate(mass) {
+
+            if (mass < 8) {
+                return {
+                    fate: "White Dwarf",
+                    event: "Planetary Nebula",
+                    finalEmoji: "✨",
+                    finalClass: "white-dwarf",
+                    description:
+                        "The star expands into a red giant, sheds its outer layers, and leaves behind a dense white dwarf core. It does not explode as a core-collapse supernova."
+                };
+            }
+
+            if (mass < 20) {
+                return {
+                    fate: "Neutron Star",
+                    event: "Supernova",
+                    finalEmoji: "💫",
+                    finalClass: "neutron-star",
+                    description:
+                        "The star develops an iron core that collapses under gravity. Its outer layers are expelled in a core-collapse supernova, leaving an extremely dense neutron star."
+                };
+            }
+
+            return {
+                fate: "Black Hole",
+                event: "Supernova / Direct Collapse",
+                finalEmoji: "🕳️",
+                finalClass: "black-hole",
+                description:
+                    "The massive stellar core collapses under its own gravity. Depending on the core and mass loss, it can form a black hole, sometimes with a powerful stellar explosion."
+            };
+        }
+
+        function updateMassInfo() {
+
+            const mass = Number(massSlider.value);
+
+            massValue.textContent = mass.toFixed(1);
+
+            if (mass < 8) {
+                massInfo.textContent =
+                    "Low-to-intermediate mass star: it evolves into a red giant and eventually leaves behind a white dwarf.";
+            }
+
+            else if (mass < 20) {
+                massInfo.textContent =
+                    "Massive star: it burns through its fuel rapidly and can end its life in a core-collapse supernova, forming a neutron star.";
+            }
+
+            else {
+                massInfo.textContent =
+                    "Very massive star: its core may collapse into a black hole, depending on its final core mass and stellar evolution.";
+            }
+        }
+
+        function getStages() {
+
+            const mass = Number(massSlider.value);
+            const fate = getStarFate(mass);
+
+            const giantName = mass < 8 ? "Red Giant" : "Red Supergiant";
+
+            const finalEvent = mass < 8
+                ? "Planetary Nebula"
+                : "Supernova";
+
+            return [
+                {
+                    name: "Stellar Nebula",
+                    className: "nebula",
+                    title: "Stellar Nebula",
+                    text:
+                        "Stars begin in enormous clouds of gas and dust. Gravity pulls the material together, forming a dense, hot protostar."
+                },
+
+                {
+                    name: "Main Sequence",
+                    className: "main-sequence",
+                    title: "Main Sequence Star",
+                    text:
+                        "The star enters its longest stable phase. Nuclear fusion converts hydrogen into helium in its core, releasing energy that balances gravitational collapse."
+                },
+
+                {
+                    name: giantName,
+                    className: mass < 8 ? "red-giant" : "supergiant",
+                    title: giantName,
+                    text:
+                        mass < 8
+                            ? "As hydrogen in the core runs low, the star expands enormously and becomes a red giant. It begins to fuse helium into heavier elements."
+                            : "The massive star expands into a red supergiant. It develops successive layers of nuclear fusion, producing increasingly heavy elements until an iron core develops."
+                },
+
+                {
+                    name: finalEvent,
+                    className: mass < 8 ? "nebula" : "supergiant",
+                    title: finalEvent,
+                    text:
+                        mass < 8
+                            ? "The star gently sheds its outer layers, creating a glowing planetary nebula. Its exposed core remains behind."
+                            : "The exhausted core can no longer support itself against gravity. It collapses, triggering a dramatic stellar event that ejects surrounding material."
+                },
+
+                {
+                    name: fate.fate,
+                    className: fate.finalClass,
+                    title: fate.fate,
+                    text: fate.description
+                }
+            ];
+        }
+
+        function showStage(index) {
+
+            const stageData = getStages()[index];
+
+            currentStage = index;
+
+            starObject.className = "star-object " + stageData.className;
+
+            stageLabel.textContent = stageData.name;
+
+            descriptionTitle.textContent = stageData.title;
+            descriptionText.textContent = stageData.text;
+
+            stages.forEach((stage, i) => {
+                stage.classList.toggle("active", i === index);
+            });
+
+            if (index === 4) {
+
+                const fate = getStarFate(Number(massSlider.value));
+
+                outcomeTitle.textContent = fate.fate;
+                outcomeText.textContent = fate.description;
+
+            } else {
+
+                outcomeTitle.textContent = "Evolution in Progress";
+                outcomeText.textContent =
+                    "Your star is currently in the " +
+                    stageData.name.toLowerCase() +
+                    " stage.";
+            }
+        }
+
+        function startEvolution() {
+
+            if (simulationStarted) {
+                return;
+            }
+
+            simulationStarted = true;
+
+            clearInterval(simulationTimer);
+
+            startBtn.disabled = true;
+            startBtn.textContent = "Evolution in Progress";
+
+            showStage(0);
+
+            let stage = 0;
+
+            simulationTimer = setInterval(() => {
+
+                stage++;
+
+                showStage(stage);
+
+                if (stage === 4) {
+
+                    clearInterval(simulationTimer);
+
+                    simulationStarted = false;
+
+                    startBtn.disabled = false;
+                    startBtn.textContent = "Replay Evolution";
+                }
+
+            }, 2500);
+        }
+
+        function resetStar() {
+
+            clearInterval(simulationTimer);
+
+            simulationStarted = false;
+            currentStage = 0;
+
+            startBtn.disabled = false;
+            startBtn.textContent = "Start Evolution";
+
+            showStage(0);
+
+            outcomeTitle.textContent = "Undetermined";
+
+            outcomeText.textContent =
+                "Start the simulation to discover whether your star becomes a white dwarf, neutron star, or black hole.";
+        }
+
+        massSlider.addEventListener("input", () => {
+
+            updateMassInfo();
+
+            if (!simulationStarted) {
+                resetStar();
+            }
+
+        });
+
+        startBtn.addEventListener("click", startEvolution);
+
+        resetBtn.addEventListener("click", resetStar);
+
+        updateMassInfo();
+        showStage(0);
+
+    </script>
+
+</body>
+
+</html>
